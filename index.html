@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Mercato Turistico: Jesi 2024</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Terracotta -->
+    <!-- Application Structure Plan: Ho progettato questa SPA come un dashboard per investitori, con una navigazione verticale che guida l'utente attraverso un percorso logico: da una panoramica generale del mercato (arrivi, stagionalità), all'analisi dettagliata della concorrenza (prezzi, occupazione interattivi), alla comprensione della domanda (motivazioni, trend). Segue un calendario pratico delle opportunità e si conclude con una sezione strategica e un piano d'azione concreto. Questa struttura tematica, piuttosto che lineare, permette all'investitore di trovare rapidamente le risposte alle sue domande chiave ("quanto è grande il mercato?", "chi sono i competitor?", "come posso avere successo?") facilitando la presa di decisioni. L'interattività è focalizzata sulla comparazione dei tipi di immobile, il bisogno primario dell'utente. -->
+    <!-- Visualization & Content Choices: 
+    - Arrivi Mensili -> Goal: Mostrare la stagionalità -> Viz: Line Chart (Chart.js) -> Interaction: Hover per dati puntuali -> Justification: Ideale per visualizzare trend temporali.
+    - Provenienza Turisti -> Goal: Definire la composizione del mercato -> Viz: Donut Chart (Chart.js) -> Interaction: Hover per percentuali -> Justification: Efficace per mostrare proporzioni di un totale.
+    - Prezzi/Occupazione -> Goal: Comparare la redditività degli immobili -> Viz: Bar Chart (Chart.js) -> Interaction: Pulsanti per filtrare per tipologia di immobile, aggiornando dinamicamente il grafico -> Justification: È l'interazione chiave; permette un'analisi comparativa diretta e pulita, fondamentale per un investitore.
+    - Canali Prenotazione -> Goal: Indicare dove promuovere l'immobile -> Viz: Horizontal Bar Chart (Chart.js) -> Interaction: Hover per dati -> Justification: Ottimale per confrontare categorie con etichette lunghe.
+    - Calendario Opportunità -> Goal: Fornire uno strumento di planning operativo -> Viz: Griglia HTML/Tailwind -> Interaction: Nessuna, focus su chiarezza visiva -> Justification: Più impattante e leggibile di una semplice lista.
+    - Analisi Strategica -> Goal: Organizzare consigli complessi -> Viz: Accordion HTML/Tailwind -> Interaction: Click per espandere -> Justification: Struttura il contenuto in blocchi digeribili, riducendo il carico cognitivo.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #333;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #D97706; /* amber-600 */
+            border-bottom-color: #D97706;
+        }
+        .kpi-card {
+            background-color: #FFFFFF;
+            border: 1px solid #F3F4F6; /* gray-100 */
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+        }
+        .section-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #4B5563; /* gray-600 */
+            margin-bottom: 1rem;
+        }
+         .section-subtitle {
+            font-size: 1.125rem;
+            color: #6B7280; /* gray-500 */
+            max-width: 800px;
+            margin: 0 auto 3rem auto;
+        }
+    </style>
+</head>
+<body class="bg-[#FDFBF8]">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-amber-700">Jesi Investor Dashboard</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#panoramica" class="nav-link font-semibold text-gray-600">Panoramica</a>
+                <a href="#concorrenza" class="nav-link font-semibold text-gray-600">Concorrenza</a>
+                <a href="#domanda" class="nav-link font-semibold text-gray-600">Domanda</a>
+                <a href="#calendario" class="nav-link font-semibold text-gray-600">Calendario</a>
+                <a href="#strategia" class="nav-link font-semibold text-gray-600">Strategia</a>
+                <a href="#piano-azione" class="nav-link font-semibold text-gray-600">Piano d'Azione</a>
+            </div>
+             <div class="md:hidden">
+                <select id="mobile-nav" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-amber-500 focus:ring-amber-500">
+                    <option value="#panoramica">Panoramica</option>
+                    <option value="#concorrenza">Concorrenza</option>
+                    <option value="#domanda">Domanda</option>
+                    <option value="#calendario">Calendario</option>
+                    <option value="#strategia">Strategia</option>
+                    <option value="#piano-azione">Piano d'Azione</option>
+                </select>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section class="text-center mb-20">
+            <h1 class="text-5xl font-extrabold text-gray-800 mb-4">Analisi del Mercato Turistico di Jesi</h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">Un'analisi completa per l'investitore immobiliare nel settore degli affitti brevi per l'anno 2024.</p>
+        </section>
+
+        <section id="panoramica" class="py-16">
+            <h2 class="section-title text-center">Panoramica del Mercato</h2>
+            <p class="section-subtitle text-center">
+                Questa sezione fornisce una visione d'insieme dei flussi turistici a Jesi, evidenziando la stagionalità e l'origine dei visitatori. Questi dati sono fondamentali per comprendere il potenziale del mercato e pianificare le strategie di pricing.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <div class="kpi-card">
+                    <div class="text-amber-600 text-4xl mb-2">~35.000</div>
+                    <h3 class="text-lg font-semibold text-gray-700">Arrivi Stimati (Annui)</h3>
+                    <p class="text-gray-500">Stima basata su dati regionali e attrattività locale.</p>
+                </div>
+                <div class="kpi-card">
+                     <div class="text-amber-600 text-4xl mb-2">~95.000</div>
+                    <h3 class="text-lg font-semibold text-gray-700">Presenze Stimate (Annue)</h3>
+                    <p class="text-gray-500">Indica una permanenza media di 2.7 notti.</p>
+                </div>
+                <div class="kpi-card">
+                     <div class="text-amber-600 text-4xl mb-2">Luglio</div>
+                    <h3 class="text-lg font-semibold text-gray-700">Mese di Picco</h3>
+                    <p class="text-gray-500">Coincide con le vacanze estive e gli eventi locali.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <div class="lg:col-span-3 bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-bold text-center mb-4 text-gray-700">Andamento Arrivi Mensili Stimati 2024</h3>
+                    <div class="chart-container">
+                        <canvas id="seasonalityChart"></canvas>
+                    </div>
+                </div>
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-xl font-bold text-center mb-4 text-gray-700">Provenienza Turisti</h3>
+                     <div class="chart-container">
+                        <canvas id="provenanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="concorrenza" class="py-16">
+            <h2 class="section-title text-center">Analisi della Concorrenza e Offerta</h2>
+            <p class="section-subtitle text-center">
+               Qui analizziamo l'offerta ricettiva esistente, i prezzi medi e i tassi di occupazione stimati. Usa i filtri per esplorare i dati per diverse tipologie di immobili e capire dove si posiziona la tua opportunità di investimento.
+            </p>
+            <div class="bg-white p-8 rounded-xl shadow-sm">
+                <div class="flex justify-center flex-wrap gap-3 mb-8" id="propertyTypeFilter">
+                    <button data-type="bilocale" class="px-4 py-2 text-sm font-semibold rounded-full bg-amber-500 text-white shadow-md">Bilocale</button>
+                    <button data-type="trilocale" class="px-4 py-2 text-sm font-semibold rounded-full bg-amber-100 text-amber-800">Trilocale</button>
+                    <button data-type="quadrilocale" class="px-4 py-2 text-sm font-semibold rounded-full bg-amber-100 text-amber-800">Quadrilocale</button>
+                    <button data-type="villa" class="px-4 py-2 text-sm font-semibold rounded-full bg-amber-100 text-amber-800">Villa</button>
+                </div>
+                 <h3 id="competitionChartTitle" class="text-xl font-bold text-center mb-4 text-gray-700">Prezzo Medio e Occupazione Stimata: Bilocale</h3>
+                <div class="chart-container" style="height: 400px; max-height:450px;">
+                    <canvas id="competitionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="domanda" class="py-16">
+            <h2 class="section-title text-center">Domanda e Tendenze</h2>
+            <p class="section-subtitle text-center">
+                Capire cosa cercano i turisti è essenziale per creare un'offerta vincente. Questa sezione esplora le principali motivazioni di viaggio, i canali di prenotazione più usati e i trend emergenti che stanno plasmando il futuro del turismo a Jesi.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-bold mb-4 text-gray-800">Principali Motivazioni di Viaggio</h3>
+                    <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-center"><span class="text-amber-600 mr-3">🍷</span> Enogastronomia (Verdicchio)</li>
+                        <li class="flex items-center"><span class="text-amber-600 mr-3">🏛️</span> Cultura e Storia (Federico II)</li>
+                        <li class="flex items-center"><span class="text-amber-600 mr-3">🌳</span> Natura e Paesaggio Collinare</li>
+                        <li class="flex items-center"><span class="text-amber-600 mr-3">🎉</span> Eventi Locali e Sagre</li>
+                        <li class="flex items-center"><span class="text-amber-600 mr-3">🏖️</span> Base per esplorare la costa</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-bold mb-4 text-gray-800">Trend Emergenti</h3>
+                     <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-center"><span class="text-amber-600 mr-3">✨</span> Turismo Esperienziale</li>
+                        <li class="flex items-center"><span class="text-amber-600 mr-3">💻</span> Workation & Smart Working</li>
+                        <li class="flex items-center"><span class="text-amber-600 mr-3">✈️</span> Crescita turismo internazionale</li>
+                        <li class="flex items-center"><span class="text-amber-600 mr-3">🌿</span> Sostenibilità e Turismo Lento</li>
+                    </ul>
+                </div>
+                 <div class="bg-white p-6 rounded-xl shadow-sm md:col-span-2 lg:col-span-1">
+                    <h3 class="text-lg font-bold mb-4 text-gray-800">Recensioni Medie: Punti Chiave</h3>
+                    <p class="text-green-600 font-semibold">👍 Apprezzati:</p>
+                    <ul class="list-disc list-inside text-sm text-gray-600 mb-3">
+                        <li>Autenticità del centro storico</li>
+                        <li>Qualità dell'offerta enogastronomica</li>
+                        <li>Ospitalità e accoglienza</li>
+                    </ul>
+                     <p class="text-red-600 font-semibold">👎 Criticità:</p>
+                    <ul class="list-disc list-inside text-sm text-gray-600">
+                        <li>Parcheggi nel centro storico</li>
+                        <li>Scarsità di servizi in bassa stagione</li>
+                        <li>Trasporti pubblici limitati</li>
+                    </ul>
+                </div>
+                <div class="md:col-span-2 lg:col-span-3 bg-white p-6 rounded-xl shadow-sm">
+                     <h3 class="text-xl font-bold text-center mb-4 text-gray-700">Canali di Prenotazione più Utilizzati</h3>
+                    <div class="chart-container" style="height:300px; max-height:350px;">
+                        <canvas id="channelsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="calendario" class="py-16">
+            <h2 class="section-title text-center">Calendario Opportunità 2025</h2>
+            <p class="section-subtitle text-center">
+                Identificare le date ad alta richiesta è cruciale per massimizzare i ricavi. Ecco un calendario con i principali eventi e festività del 2025 che rappresentano un'opportunità per applicare strategie di prezzo dinamico e marketing mirato.
+            </p>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-center">
+                <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-amber-500">
+                    <p class="font-bold text-lg">30-31 Marzo</p>
+                    <p class="text-sm text-gray-600">Pasqua e Pasquetta</p>
+                </div>
+                 <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-amber-500">
+                    <p class="font-bold text-lg">25 Aprile</p>
+                    <p class="text-sm text-gray-600">Festa della Liberazione</p>
+                </div>
+                <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-amber-500">
+                    <p class="font-bold text-lg">1 Maggio</p>
+                    <p class="text-sm text-gray-600">Festa del Lavoro</p>
+                </div>
+                <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-red-600">
+                    <p class="font-bold text-lg">2-5 Maggio</p>
+                    <p class="text-sm text-gray-600">Palio di San Floriano</p>
+                </div>
+                <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-amber-500">
+                    <p class="font-bold text-lg">2 Giugno</p>
+                    <p class="text-sm text-gray-600">Festa della Repubblica</p>
+                </div>
+                 <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-red-600">
+                    <p class="font-bold text-lg">Giugno - Agosto</p>
+                    <p class="text-sm text-gray-600">Stagione Estiva / Eventi</p>
+                </div>
+                 <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-amber-500">
+                    <p class="font-bold text-lg">15 Agosto</p>
+                    <p class="text-sm text-gray-600">Ferragosto</p>
+                </div>
+                <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-red-600">
+                    <p class="font-bold text-lg">Settembre</p>
+                    <p class="text-sm text-gray-600">Festival del Verdicchio</p>
+                </div>
+                 <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-amber-500">
+                    <p class="font-bold text-lg">1 Novembre</p>
+                    <p class="text-sm text-gray-600">Ponte di Ognissanti</p>
+                </div>
+                <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-amber-500">
+                    <p class="font-bold text-lg">8 Dicembre</p>
+                    <p class="text-sm text-gray-600">Immacolata</p>
+                </div>
+                <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-amber-500">
+                    <p class="font-bold text-lg">24 Dic - 1 Gen</p>
+                    <p class="text-sm text-gray-600">Festività Natalizie</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="strategia" class="py-16">
+            <h2 class="section-title text-center">Analisi Strategica per l'Investitore</h2>
+            <p class="section-subtitle text-center">
+                Sulla base dei dati raccolti, questa sezione delinea una strategia chiara per entrare con successo nel mercato di Jesi. Apri ogni sezione per scoprire il target ideale, gli immobili più profittevoli, come differenziarti e i migliori canali per raggiungere i tuoi clienti.
+            </p>
+            <div class="max-w-4xl mx-auto space-y-4" id="accordion">
+                <div class="accordion-item bg-white rounded-lg shadow-sm">
+                    <h3 class="accordion-header cursor-pointer p-5 font-semibold text-lg flex justify-between items-center text-gray-800">
+                        Target più Profittevole
+                        <span class="accordion-icon transform transition-transform">▼</span>
+                    </h3>
+                    <div class="accordion-content hidden p-5 border-t border-gray-200">
+                        <p class="text-gray-600">
+                           <strong>Coppie (30-60 anni), italiane e straniere:</strong> cercano esperienze culturali ed enogastronomiche autentiche. Hanno una buona capacità di spesa e apprezzano alloggi di qualità, ben arredati e posizionati nel centro storico.
+                           <br><br><strong>Piccoli gruppi di amici (3-4 persone):</strong> interessati ai tour del Verdicchio e alla vita locale. Preferiscono appartamenti con più stanze e spazi comuni confortevoli.
+                           <br><br><strong>Smart Workers (in media/bassa stagione):</strong> cercano soggiorni di medio periodo (1-3 settimane) in appartamenti dotati di ottima connessione Wi-Fi e uno spazio di lavoro dedicato.
+                        </p>
+                    </div>
+                </div>
+                <div class="accordion-item bg-white rounded-lg shadow-sm">
+                    <h3 class="accordion-header cursor-pointer p-5 font-semibold text-lg flex justify-between items-center text-gray-800">
+                        Tipi di Immobili più Interessanti
+                         <span class="accordion-icon transform transition-transform">▼</span>
+                    </h3>
+                    <div class="accordion-content hidden p-5 border-t border-gray-200">
+                        <p class="text-gray-600">
+                            <strong>Bilocali e Trilocali nel centro storico:</strong> sono i più richiesti e versatili, ideali per coppie e piccoli gruppi. La chiave è la ristrutturazione di qualità che unisca elementi storici (travi a vista, mattoni) a comfort moderni (cucina attrezzata, aria condizionata, Wi-Fi veloce).
+                           <br><br><strong>Appartamenti con spazio esterno (balcone, terrazzo):</strong> un plus molto ricercato, specialmente nella bella stagione, che può giustificare un prezzo più alto.
+                        </p>
+                    </div>
+                </div>
+                 <div class="accordion-item bg-white rounded-lg shadow-sm">
+                    <h3 class="accordion-header cursor-pointer p-5 font-semibold text-lg flex justify-between items-center text-gray-800">
+                        Punti Differenzianti per Emergere
+                         <span class="accordion-icon transform transition-transform">▼</span>
+                    </h3>
+                    <div class="accordion-content hidden p-5 border-t border-gray-200">
+                       <p class="text-gray-600">
+                            <strong>Design e Arredamento:</strong> investire in un interior design curato, che racconti il territorio (es. colori del Verdicchio, artigianato locale) ma con un tocco moderno, fa la differenza nelle foto sui portali.
+                           <br><br><strong>Servizi Esperienziali:</strong> offrire pacchetti o convenzioni con cantine locali per degustazioni, corsi di cucina, tour guidati. Questo trasforma un semplice soggiorno in un'esperienza memorabile.
+                           <br><br><strong>Self Check-in Flessibile:</strong> l'installazione di serrature smart o keybox è un servizio molto apprezzato che ottimizza anche la gestione.
+                           <br><br><strong>Welcome Kit Enogastronomico:</strong> una bottiglia di Verdicchio locale di qualità e prodotti da forno tipici come benvenuto è un piccolo investimento con un grande ritorno in termini di recensioni.
+                        </p>
+                    </div>
+                </div>
+                <div class="accordion-item bg-white rounded-lg shadow-sm">
+                    <h3 class="accordion-header cursor-pointer p-5 font-semibold text-lg flex justify-between items-center text-gray-800">
+                        Migliori Canali di Acquisizione Clienti
+                         <span class="accordion-icon transform transition-transform">▼</span>
+                    </h3>
+                    <div class="accordion-content hidden p-5 border-t border-gray-200">
+                        <p class="text-gray-600">
+                           <strong>OTA (Online Travel Agencies):</strong> una presenza ottimizzata su Booking.com e Airbnb è imprescindibile per la visibilità internazionale e nazionale. È fondamentale avere foto professionali e curare le descrizioni.
+                           <br><br><strong>Social Media (Instagram):</strong> creare un profilo per l'immobile o il brand di gestione, mostrando non solo la casa ma anche le esperienze che si possono vivere a Jesi e dintorni. Collaborare con piccoli influencer locali a tema travel/food.
+                           <br><br><strong>Collaborazioni Locali:</strong> stringere partnership con cantine, ristoranti, e tour operator locali per offrire pacchetti e ottenere visibilità incrociata.
+                           <br><br><strong>Sito Web Diretto (fase 2):</strong> una volta avviata l'attività, creare un piccolo sito con un sistema di prenotazione diretta per disintermediare dalle OTA e fidelizzare i clienti.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="piano-azione" class="py-16">
+            <h2 class="section-title text-center">Piano d'Azione Pratico</h2>
+            <p class="section-subtitle text-center">
+                Infine, ecco un riassunto delle mosse chiave per entrare nel mercato di Jesi e massimizzare la redditività. Un piano semplice e diretto per trasformare l'analisi in un investimento di successo.
+            </p>
+            <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                    <div class="text-3xl font-bold text-amber-600 mb-3">1</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Focus su Bilocali/Trilocali di Qualità</h3>
+                    <p class="text-gray-600 text-sm">Ricerca immobili nel centro storico da ristrutturare con attenzione al design, unendo modernità e tradizione. Priorità a connessione Wi-Fi eccellente e, se possibile, uno spazio esterno.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                    <div class="text-3xl font-bold text-amber-600 mb-3">2</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Crea un'Offerta Esperienziale</h3>
+                    <p class="text-gray-600 text-sm">Differenziati dalla concorrenza non solo con l'immobile, ma con il servizio. Offri un welcome kit a tema Verdicchio e stringi partnership con le cantine locali per offrire degustazioni esclusive ai tuoi ospiti.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                    <div class="text-3xl font-bold text-amber-600 mb-3">3</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Ottimizza la Presenza Online</h3>
+                    <p class="text-gray-600 text-sm">Investi in un servizio fotografico professionale. Crea annunci perfetti su Airbnb e Booking.com, e usa Instagram per raccontare le esperienze che i tuoi ospiti possono vivere, non solo per mostrare le stanze.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-6 py-4 text-center text-sm">
+            <p>&copy; 2024 Jesi Investor Dashboard. Dati a scopo illustrativo e di analisi strategica.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const smoothScroll = (targetId) => {
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80, 
+                        behavior: 'smooth'
+                    });
+                }
+            };
+
+            document.querySelectorAll('a.nav-link').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    smoothScroll(this.getAttribute('href'));
+                });
+            });
+            
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.addEventListener('change', (e) => {
+                 smoothScroll(e.target.value);
+            });
+
+            const seasonalityData = {
+                labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+                datasets: [{
+                    label: 'Arrivi Stimati',
+                    data: [1100, 1200, 2000, 2800, 3500, 4500, 5500, 5200, 3800, 2600, 1500, 1300],
+                    fill: true,
+                    backgroundColor: 'rgba(217, 119, 6, 0.2)',
+                    borderColor: 'rgba(217, 119, 6, 1)',
+                    tension: 0.4
+                }]
+            };
+
+            const seasonalityCtx = document.getElementById('seasonalityChart').getContext('2d');
+            new Chart(seasonalityCtx, {
+                type: 'line',
+                data: seasonalityData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            const provenanceData = {
+                labels: ['Turisti Italiani', 'Turisti Stranieri'],
+                datasets: [{
+                    label: 'Provenienza',
+                    data: [65, 35],
+                    backgroundColor: ['rgba(217, 119, 6, 0.8)', 'rgba(251, 191, 36, 0.8)'],
+                    borderColor: ['#FFFFFF'],
+                    borderWidth: 2
+                }]
+            };
+
+            const provenanceCtx = document.getElementById('provenanceChart').getContext('2d');
+            new Chart(provenanceCtx, {
+                type: 'doughnut',
+                data: provenanceData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+            
+            const competitionData = {
+                bilocale: { prices: [85, 110, 75], occupancy: [65, 88, 50] },
+                trilocale: { prices: [115, 150, 95], occupancy: [70, 92, 55] },
+                quadrilocale: { prices: [140, 190, 110], occupancy: [60, 85, 45] },
+                villa: { prices: [250, 350, 200], occupancy: [55, 80, 40] }
+            };
+
+            const competitionLabels = ['Media Stagione', 'Alta Stagione', 'Bassa Stagione'];
+            const competitionCtx = document.getElementById('competitionChart').getContext('2d');
+            let competitionChart;
+
+            function createOrUpdateCompetitionChart(propertyType) {
+                document.getElementById('competitionChartTitle').textContent = `Prezzo Medio e Occupazione Stimata: ${propertyType.charAt(0).toUpperCase() + propertyType.slice(1)}`;
+                const data = competitionData[propertyType];
+                if (competitionChart) {
+                    competitionChart.destroy();
+                }
+                competitionChart = new Chart(competitionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: competitionLabels,
+                        datasets: [
+                            {
+                                label: 'Prezzo Medio (€)',
+                                data: data.prices,
+                                backgroundColor: 'rgba(217, 119, 6, 0.8)',
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Occupazione Stimata (%)',
+                                data: data.occupancy,
+                                backgroundColor: 'rgba(251, 191, 36, 0.8)',
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: { display: true, text: 'Prezzo Medio (€)' }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: { display: true, text: 'Occupazione Stimata (%)' },
+                                grid: { drawOnChartArea: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const filterButtons = document.querySelectorAll('#propertyTypeFilter button');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    filterButtons.forEach(btn => {
+                        btn.classList.remove('bg-amber-500', 'text-white', 'shadow-md');
+                        btn.classList.add('bg-amber-100', 'text-amber-800');
+                    });
+                    button.classList.add('bg-amber-500', 'text-white', 'shadow-md');
+                    button.classList.remove('bg-amber-100', 'text-amber-800');
+                    createOrUpdateCompetitionChart(button.dataset.type);
+                });
+            });
+            
+            createOrUpdateCompetitionChart('bilocale');
+
+            const channelsData = {
+                labels: ['Booking.com', 'Airbnb', 'Siti Diretti', 'Agenzie/Tour Operator', 'Altro'],
+                datasets: [{
+                    label: '% Utilizzo',
+                    data: [45, 35, 10, 5, 5],
+                    backgroundColor: [
+                        'rgba(217, 119, 6, 0.7)',
+                        'rgba(217, 119, 6, 0.6)',
+                        'rgba(217, 119, 6, 0.5)',
+                        'rgba(217, 119, 6, 0.4)',
+                        'rgba(217, 119, 6, 0.3)'
+                    ],
+                    borderColor: 'rgba(217, 119, 6, 1)',
+                    borderWidth: 1
+                }]
+            };
+
+            const channelsCtx = document.getElementById('channelsChart').getContext('2d');
+            new Chart(channelsCtx, {
+                type: 'bar',
+                data: channelsData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            ticks: {
+                                callback: function(value) { return value + "%" }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const accordionItems = document.querySelectorAll('.accordion-item');
+            accordionItems.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                const content = item.querySelector('.accordion-content');
+                const icon = item.querySelector('.accordion-icon');
+                header.addEventListener('click', () => {
+                    const isVisible = !content.classList.contains('hidden');
+                    
+                    document.querySelectorAll('.accordion-content').forEach(c => c.classList.add('hidden'));
+                    document.querySelectorAll('.accordion-icon').forEach(i => i.classList.remove('rotate-180'));
+
+                    if(isVisible) {
+                       content.classList.add('hidden');
+                       icon.classList.remove('rotate-180');
+                    } else {
+                       content.classList.remove('hidden');
+                       icon.classList.add('rotate-180');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
